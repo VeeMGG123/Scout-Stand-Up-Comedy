@@ -30,9 +30,7 @@ function getYouTubeId(url: string) {
 
       const parts = parsed.pathname.split('/');
 
-      if (
-        ['embed', 'shorts', 'live'].includes(parts[1])
-      ) {
+      if (['embed', 'shorts', 'live'].includes(parts[1])) {
         return parts[2] || null;
       }
     }
@@ -53,9 +51,6 @@ export default function Home() {
     music_url: null,
     music_enabled: false
   });
-
-  const [musicStarted, setMusicStarted] = useState(false);
-  const [musicError, setMusicError] = useState('');
 
   const videoId = settings.music_url
     ? getYouTubeId(settings.music_url)
@@ -91,16 +86,6 @@ export default function Home() {
       alive = false;
     };
   }, []);
-
-  function startMusic() {
-    if (!videoId) {
-      setMusicError('رابط YouTube غير صحيح. راجع الرابط من لوحة الأدمن.');
-      return;
-    }
-
-    setMusicError('');
-    setMusicStarted(true);
-  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -228,46 +213,6 @@ export default function Home() {
 
       </section>
 
-      {settings.music_enabled && settings.music_url && (
-        <section className="music-section">
-
-          <div className="music-icon">♫</div>
-
-          <div className="music-content">
-            <span className="small-label">CHRISTMAS SOUNDTRACK</span>
-            <h2>الموسيقى بدأت؟</h2>
-            <p>
-              شغّل موسيقى الحفلة واستمتع بالأجواء.
-            </p>
-          </div>
-
-          <button
-            className={`music-button ${musicStarted ? 'active' : ''}`}
-            onClick={startMusic}
-          >
-            {musicStarted ? 'تم فتح المشغل ✓' : 'شغّل الموسيقى ♫'}
-          </button>
-
-          {musicStarted && videoId && (
-            <div className="youtube-player">
-              <iframe
-                key={videoId}
-                src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&loop=1&playlist=${encodeURIComponent(videoId)}&rel=0`}
-                title="Christmas Night Music"
-                allow="autoplay; encrypted-media; picture-in-picture"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
-            </div>
-          )}
-
-          {musicError && (
-            <p className="music-error">{musicError}</p>
-          )}
-
-        </section>
-      )}
-
       <section className="invitation-section">
 
         <div className="invitation-heading">
@@ -345,6 +290,39 @@ export default function Home() {
         </div>
 
       </section>
+
+      {settings.music_enabled && settings.music_url && (
+        <section className="music-section">
+
+          <div className="music-heading">
+            <div className="music-icon">♫</div>
+
+            <div className="music-content">
+              <span className="small-label">CHRISTMAS SOUNDTRACK</span>
+              <h2>موسيقى الحفلة</h2>
+              <p>استمتع بأجواء Christmas Night 🎄</p>
+            </div>
+          </div>
+
+          {videoId ? (
+            <div className="youtube-player">
+              <iframe
+                key={videoId}
+                src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&loop=1&playlist=${encodeURIComponent(videoId)}&rel=0`}
+                title="Christmas Night Music"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            </div>
+          ) : (
+            <p className="music-error">
+              رابط YouTube غير صحيح. راجع الرابط من لوحة الأدمن.
+            </p>
+          )}
+
+        </section>
+      )}
 
       <footer className="event-footer">
         <div className="footer-star">✦</div>
@@ -637,96 +615,10 @@ export default function Home() {
           color: #a52b24;
         }
 
-        .music-section {
-          display: flex;
-          align-items: center;
-          gap: 20px;
-          flex-wrap: wrap;
-          padding: 25px;
-          border: 1px solid #b88b4b55;
-          background: #ffffff08;
-          border-radius: 12px;
-          margin-bottom: 75px;
-        }
-
-        .music-icon {
-          width: 55px;
-          height: 55px;
-          flex-shrink: 0;
-          border-radius: 50%;
-          display: grid;
-          place-items: center;
-          color: #e5c17e;
-          background: #b42e2728;
-          border: 1px solid #b88b4b66;
-          font-size: 25px;
-        }
-
-        .music-content {
-          flex: 1;
-        }
-
-        .small-label {
-          color: #c7a267;
-          font-size: 9px;
-          letter-spacing: 2px;
-        }
-
-        .music-content h2 {
-          margin: 7px 0;
-          font-size: 20px;
-        }
-
-        .music-content p {
-          margin: 0;
-          color: #b8aa9a;
-          font-size: 12px;
-        }
-
-        .music-button {
-          border: none;
-          padding: 13px 22px;
-          border-radius: 30px;
-          background: #b52f27;
-          color: white;
-          font-weight: bold;
-          cursor: pointer;
-        }
-
-        .music-button:hover {
-          background: #d14439;
-        }
-
-        .music-button.active {
-          background: #75572e;
-        }
-
-        .youtube-player {
-          width: 100%;
-          display: flex;
-          justify-content: center;
-          padding-top: 15px;
-        }
-
-        .youtube-player iframe {
-          width: min(100%, 420px);
-          aspect-ratio: 16 / 9;
-          height: auto;
-          border: 1px solid #b88b4b66;
-          border-radius: 10px;
-          background: #000;
-        }
-
-        .music-error {
-          width: 100%;
-          color: #ff9b8f;
-          font-size: 13px;
-        }
-
         .invitation-section {
           max-width: 720px;
           padding: 35px;
-          margin-bottom: 90px;
+          margin-bottom: 35px;
           border: 1px solid #ffffff20;
           border-radius: 15px;
           background: linear-gradient(145deg, #ffffff0b, #ffffff04);
@@ -878,6 +770,71 @@ export default function Home() {
           margin-right: 6px;
         }
 
+        .music-section {
+          max-width: 720px;
+          margin-bottom: 75px;
+          padding: 25px;
+          border: 1px solid #b88b4b55;
+          background: #ffffff08;
+          border-radius: 12px;
+        }
+
+        .music-heading {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          margin-bottom: 20px;
+        }
+
+        .music-icon {
+          width: 55px;
+          height: 55px;
+          flex-shrink: 0;
+          border-radius: 50%;
+          display: grid;
+          place-items: center;
+          color: #e5c17e;
+          background: #b42e2728;
+          border: 1px solid #b88b4b66;
+          font-size: 25px;
+        }
+
+        .music-content h2 {
+          margin: 7px 0;
+          font-size: 20px;
+        }
+
+        .music-content p {
+          margin: 0;
+          color: #b8aa9a;
+          font-size: 12px;
+        }
+
+        .small-label {
+          color: #c7a267;
+          font-size: 9px;
+          letter-spacing: 2px;
+        }
+
+        .youtube-player {
+          width: 100%;
+        }
+
+        .youtube-player iframe {
+          display: block;
+          width: 100%;
+          aspect-ratio: 16 / 9;
+          height: auto;
+          border: 1px solid #b88b4b66;
+          border-radius: 10px;
+          background: #000;
+        }
+
+        .music-error {
+          color: #ff9b8f;
+          font-size: 13px;
+        }
+
         .event-footer {
           text-align: center;
           padding: 35px 0 45px;
@@ -992,19 +949,6 @@ export default function Home() {
             font-size: 8px;
           }
 
-          .music-section {
-            padding: 18px;
-            gap: 13px;
-          }
-
-          .music-content h2 {
-            font-size: 17px;
-          }
-
-          .music-button {
-            width: 100%;
-          }
-
           .invitation-section {
             padding: 23px 17px;
           }
@@ -1019,6 +963,14 @@ export default function Home() {
 
           .send-button {
             flex: 1;
+          }
+
+          .music-section {
+            padding: 18px;
+          }
+
+          .music-content h2 {
+            font-size: 17px;
           }
         }
       `}</style>
