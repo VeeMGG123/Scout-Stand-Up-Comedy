@@ -21,6 +21,7 @@ export default function Admin() {
   const [enabled, setEnabled] = useState(true);
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   async function load() {
     if (!supabase) return;
@@ -29,7 +30,6 @@ export default function Admin() {
       await supabase.auth.getSession();
 
     if (authError) {
-      console.error('Auth error:', authError);
       setNotice('حصل خطأ أثناء التحقق من تسجيل الدخول.');
       return;
     }
@@ -45,8 +45,6 @@ export default function Admin() {
       .maybeSingle();
 
     if (adminError || !admin) {
-      console.error('Admin check error:', adminError);
-
       await supabase.auth.signOut();
       setSession(null);
       setNotice('الحساب ده مش مضاف كأدمن في قاعدة البيانات.');
@@ -67,20 +65,14 @@ export default function Admin() {
     ]);
 
     if (suggestionsResult.error) {
-      console.error('Suggestions error:', suggestionsResult.error);
-
-      setNotice(
-        'خطأ في تحميل المشاركات: ' +
-        suggestionsResult.error.message
-      );
-
+      setNotice('خطأ في تحميل المشاركات: ' + suggestionsResult.error.message);
       return;
     }
 
     setItems(suggestionsResult.data || []);
 
     if (settingsResult.error) {
-      console.error('Settings error:', settingsResult.error);
+      console.error(settingsResult.error);
     }
 
     setMusic(settingsResult.data?.music_url || '');
@@ -106,7 +98,6 @@ export default function Admin() {
     });
 
     if (error) {
-      console.error('Login error:', error);
       setNotice('بيانات الدخول غير صحيحة أو الحساب غير مفعّل.');
       return;
     }
@@ -144,7 +135,6 @@ export default function Admin() {
       .eq('id', id);
 
     if (error) {
-      console.error('Update status error:', error);
       setNotice('فشل تحديث حالة المشاركة: ' + error.message);
       return;
     }
@@ -165,7 +155,6 @@ export default function Admin() {
       .eq('id', id);
 
     if (error) {
-      console.error('Delete error:', error);
       setNotice('فشل حذف المشاركة: ' + error.message);
       return;
     }
@@ -209,9 +198,7 @@ export default function Admin() {
             />
           </label>
 
-          <button className="submit-btn">
-            تسجيل الدخول
-          </button>
+          <button className="submit-btn">تسجيل الدخول</button>
 
           {notice && <p className="error">{notice}</p>}
         </form>
@@ -222,6 +209,71 @@ export default function Admin() {
   return (
     <main className="admin-page">
       <div className="admin-wrap">
+
+        <div style={{
+          display: 'flex',
+          justifyContent: 'flex-end',
+          position: 'relative',
+          marginBottom: '20px'
+        }}>
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            style={{
+              background: '#8b1e2d',
+              color: '#fff',
+              border: '1px solid #c9a45c',
+              borderRadius: '10px',
+              padding: '11px 17px',
+              cursor: 'pointer',
+              fontSize: '15px',
+              fontWeight: 'bold'
+            }}
+          >
+            ☰ القائمة {menuOpen ? '✕' : ''}
+          </button>
+
+          {menuOpen && (
+            <nav style={{
+              position: 'absolute',
+              top: '50px',
+              right: 0,
+              zIndex: 50,
+              width: '220px',
+              padding: '10px',
+              background: '#241416',
+              border: '1px solid #c9a45c',
+              borderRadius: '12px',
+              boxShadow: '0 10px 30px #0008'
+            }}>
+              <a
+                href="/admin"
+                style={{
+                  display: 'block',
+                  padding: '13px',
+                  color: '#fff',
+                  textDecoration: 'none',
+                  borderRadius: '8px'
+                }}
+              >
+                🏠 الصفحة الرئيسية
+              </a>
+
+              <a
+                href="/admin/participants"
+                style={{
+                  display: 'block',
+                  padding: '13px',
+                  color: '#fff',
+                  textDecoration: 'none',
+                  borderRadius: '8px'
+                }}
+              >
+                ⭐ اختيارات الحفلة
+              </a>
+            </nav>
+          )}
+        </div>
+
         <header className="admin-header">
           <div>
             <a href="/" className="back-link">← عرض الموقع</a>
@@ -241,7 +293,7 @@ export default function Admin() {
 
           <p>
             ضع رابطًا مباشرًا لملف صوتي MP3 أو WAV.
-            المتصفح قد يمنع التشغيل التلقائي، لذلك يظهر زر الظرف كبديل.
+            المتصفح قد يمنع التشغيل التلقائي.
           </p>
 
           <label>
@@ -280,10 +332,7 @@ export default function Admin() {
               <p>{items.length} مشاركة</p>
             </div>
 
-            <button
-              className="submit-btn"
-              onClick={load}
-            >
+            <button className="submit-btn" onClick={load}>
               تحديث المشاركات ↻
             </button>
           </div>
@@ -295,7 +344,6 @@ export default function Admin() {
               <article className="suggestion-card" key={item.id}>
                 <div className="suggestion-meta">
                   <strong>{item.display_name || 'مجهول'}</strong>
-
                   <time>
                     {new Date(item.created_at).toLocaleString('ar-EG')}
                   </time>
@@ -306,9 +354,7 @@ export default function Admin() {
                 <div className="card-actions">
                   <select
                     value={item.status}
-                    onChange={e =>
-                      updateStatus(item.id, e.target.value)
-                    }
+                    onChange={e => updateStatus(item.id, e.target.value)}
                   >
                     <option value="new">جديد</option>
                     <option value="reviewed">تمت المراجعة</option>
