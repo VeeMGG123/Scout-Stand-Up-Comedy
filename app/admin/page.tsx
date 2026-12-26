@@ -1,5 +1,6 @@
 
 'use client';
+
 import { FormEvent, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
@@ -24,32 +25,66 @@ export default function Admin() {
   async function load() {
     if (!supabase) return;
 
-    const { data: auth } = await supabase.auth.getSession();
+    const { data: auth, error: authError } =
+      await supabase.auth.getSession();
+
+    if (authError) {
+      console.error('Auth error:', authError);
+      setNotice('حصل خطأ أثناء التحقق من تسجيل الدخول.');
+      return;
+    }
+
     setSession(auth.session);
 
     if (!auth.session) return;
 
-    const { data: admin } = await supabase
+    const { data: admin, error: adminError } = await supabase
       .from('admin_users')
       .select('user_id')
       .eq('user_id', auth.session.user.id)
       .maybeSingle();
 
-    if (!admin) {
+    if (adminError || !admin) {
+      console.error('Admin check error:', adminError);
+
       await supabase.auth.signOut();
       setSession(null);
       setNotice('الحساب ده مش مضاف كأدمن في قاعدة البيانات.');
       return;
     }
 
-    const [{ data: rows }, { data: settings }] = await Promise.all([
-      supabase.from('suggestions').select('*').order('created_at', { ascending: false }),
-      supabase.from('event_settings').select('*').eq('id', 1).maybeSingle()
+    const [suggestionsResult, settingsResult] = await Promise.all([
+      supabase
+        .from('suggestions')
+        .select('*')
+        .order('created_at', { ascending: false }),
+
+      supabase
+        .from('event_settings')
+        .select('*')
+        .eq('id', 1)
+        .maybeSingle()
     ]);
 
-    setItems(rows || []);
-    setMusic(settings?.music_url || '');
-    setEnabled(settings?.music_enabled ?? true);
+    if (suggestionsResult.error) {
+      console.error('Suggestions error:', suggestionsResult.error);
+
+      setNotice(
+        'خطأ في تحميل المشاركات: ' +
+        suggestionsResult.error.message
+      );
+
+      return;
+    }
+
+    setItems(suggestionsResult.data || []);
+
+    if (settingsResult.error) {
+      console.error('Settings error:', settingsResult.error);
+    }
+
+    setMusic(settingsResult.data?.music_url || '');
+    setEnabled(settingsResult.data?.music_enabled ?? true);
   }
 
   useEffect(() => {
@@ -71,6 +106,7 @@ export default function Admin() {
     });
 
     if (error) {
+      console.error('Login error:', error);
       setNotice('بيانات الدخول غير صحيحة أو الحساب غير مفعّل.');
       return;
     }
@@ -94,7 +130,7 @@ export default function Admin() {
 
     setNotice(
       error
-        ? 'فشل حفظ إعدادات الموسيقى.'
+        ? 'فشل حفظ إعدادات الموسيقى: ' + error.message
         : 'تم حفظ إعدادات الموسيقى.'
     );
   }
@@ -102,7 +138,16 @@ export default function Admin() {
   async function updateStatus(id: number, status: string) {
     if (!supabase) return;
 
-    await supabase.from('suggestions').update({ status }).eq('id', id);
+    const { error } = await supabase
+      .from('suggestions')
+      .update({ status })
+      .eq('id', id);
+
+    if (error) {
+      console.error('Update status error:', error);
+      setNotice('فشل تحديث حالة المشاركة: ' + error.message);
+      return;
+    }
 
     setItems(old =>
       old.map(x => x.id === id ? { ...x, status } : x)
@@ -110,9 +155,20 @@ export default function Admin() {
   }
 
   async function remove(id: number) {
-    if (!supabase || !confirm('متأكد إنك عايز تحذف الاقتراح؟')) return;
+    if (!supabase || !confirm('متأكد إنك عايز تحذف الاقتراح؟')) {
+      return;
+    }
 
-    await supabase.from('suggestions').delete().eq('id', id);
+    const { error } = await supabase
+      .from('suggestions')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      console.error('Delete error:', error);
+      setNotice('فشل حذف المشاركة: ' + error.message);
+      return;
+    }
 
     setItems(old => old.filter(x => x.id !== id));
   }
@@ -120,6 +176,7 @@ export default function Admin() {
   async function logout() {
     await supabase?.auth.signOut();
     setSession(null);
+    setItems([]);
   }
 
   if (!session) {
@@ -152,7 +209,9 @@ export default function Admin() {
             />
           </label>
 
-          <button className="submit-btn">تسجيل الدخول</button>
+          <button className="submit-btn">
+            تسجيل الدخول
+          </button>
 
           {notice && <p className="error">{notice}</p>}
         </form>
@@ -175,8 +234,11 @@ export default function Admin() {
           </button>
         </header>
 
+        {notice && <p className="error">{notice}</p>}
+
         <section className="admin-panel">
           <h2>🎵 موسيقى دخول الموقع</h2>
+
           <p>
             ضع رابطًا مباشرًا لملف صوتي MP3 أو WAV.
             المتصفح قد يمنع التشغيل التلقائي، لذلك يظهر زر الظرف كبديل.
@@ -209,8 +271,6 @@ export default function Admin() {
           >
             {loading ? 'جاري الحفظ...' : 'حفظ إعدادات الموسيقى'}
           </button>
-
-          {notice && <p className="success">{notice}</p>}
         </section>
 
         <section className="admin-panel">
@@ -219,6 +279,13 @@ export default function Admin() {
               <h2>📬 اقتراحات الجمهور</h2>
               <p>{items.length} مشاركة</p>
             </div>
+
+            <button
+              className="submit-btn"
+              onClick={load}
+            >
+              تحديث المشاركات ↻
+            </button>
           </div>
 
           {items.length === 0 ? (
@@ -228,6 +295,7 @@ export default function Admin() {
               <article className="suggestion-card" key={item.id}>
                 <div className="suggestion-meta">
                   <strong>{item.display_name || 'مجهول'}</strong>
+
                   <time>
                     {new Date(item.created_at).toLocaleString('ar-EG')}
                   </time>
@@ -238,7 +306,9 @@ export default function Admin() {
                 <div className="card-actions">
                   <select
                     value={item.status}
-                    onChange={e => updateStatus(item.id, e.target.value)}
+                    onChange={e =>
+                      updateStatus(item.id, e.target.value)
+                    }
                   >
                     <option value="new">جديد</option>
                     <option value="reviewed">تمت المراجعة</option>
