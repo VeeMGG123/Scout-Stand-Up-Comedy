@@ -106,13 +106,13 @@ export default function Home() {
     const { error } = await supabase
       .from('suggestions')
       .insert({
-        display_name: name.trim() || 'مجهول',
+        display_name: name.trim() ||  'مش كاتب اسمه',
         message: text.trim()
       });
 
     if (error) {
       console.error('Submit error:', error);
-      setError('حصلت مشكلة أثناء الإرسال. حاول مرة تانية.');
+      setError('حصلت مشكلة والرساله بتتبعت. حاول مرة تانية.');
     } else {
       setSent(true);
       setText('');
@@ -163,7 +163,7 @@ export default function Home() {
 
           <h1>
             CHRISTMAS
-            <span>NIGHT</span>
+            <span>PARTY</span>
           </h1>
 
           <div className="title-decoration">
@@ -180,7 +180,7 @@ export default function Home() {
         </div>
 
         <p className="hero-description">
-          ليلة مختلفة، ضحك من القلب،
+          حفلة مختلفة، ضحك من القلب،
           <br />
           ومواقف هتفضل فاكرها!
         </p>
@@ -192,7 +192,7 @@ export default function Home() {
           </div>
 
           <div className="date-main">
-            <span>THE BIG NIGHT</span>
+            <span>THE CHRISTMAS PARTY</span>
             <strong>31/12/2026</strong>
             <span>DECEMBER · 2026</span>
           </div>
@@ -222,7 +222,7 @@ export default function Home() {
             <span className="small-label">YOUR MOMENT ON STAGE</span>
             <h2>الميكروفون ليك!</h2>
             <p>
-              عندك فكرة؟ موقف مضحك؟ سؤال غريب؟
+               عندك موقف مضحك؟ موقف محرج؟ 
               شاركنا وخليها مفاجأة في الحفلة.
             </p>
           </div>
@@ -232,7 +232,7 @@ export default function Home() {
 
           <label>
             اسمك
-            <span className="optional">اختياري</span>
+            <span className="optional">(اختياري)</span>
 
             <input
               value={name}
@@ -243,7 +243,7 @@ export default function Home() {
           </label>
 
           <label>
-            اقتراحك أو الموقف اللي عايز تشاركه
+             الموقف اللي عايز تشاركه
 
             <textarea
               value={text}
@@ -264,7 +264,7 @@ export default function Home() {
               className="send-button"
               type="submit"
             >
-              ابعت مشاركتك
+             ابعت موقفك
               <span>✦</span>
             </button>
           </div>
@@ -272,7 +272,7 @@ export default function Home() {
           {sent && (
             <div className="success-message">
               <span>✓</span>
-              وصل اقتراحك! شكرًا لمشاركتك ❤️
+              وصل موقفك! شكرًا لمشاركتك ❤️
             </div>
           )}
 
@@ -286,7 +286,7 @@ export default function Home() {
 
         <div className="privacy-message">
           <span>🔒</span>
-          مشاركتك سرية، وفريق تنظيم الحفلة فقط يقدر يشوفها.
+         موقفك سري، وفريق الكشافه بس يقدر يشوفه.
         </div>
 
       </section>
@@ -299,7 +299,7 @@ export default function Home() {
 
             <div className="music-content">
               <span className="small-label">CHRISTMAS SOUNDTRACK</span>
-              <h2>موسيقى الحفلة</h2>
+              <h2>موسيقى لو حابب تسمع حاجه وانت بتكتب</h2>
               <p>استمتع بأجواء Christmas Night 🎄</p>
             </div>
           </div>
