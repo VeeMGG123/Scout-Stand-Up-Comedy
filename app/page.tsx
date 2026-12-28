@@ -106,13 +106,13 @@ export default function Home() {
     const { error } = await supabase
       .from('suggestions')
       .insert({
-        display_name: name.trim() ||  'مش كاتب اسمه',
+        display_name: name.trim() || 'مش كاتب اسمه',
         message: text.trim()
       });
 
     if (error) {
       console.error('Submit error:', error);
-      setError('حصلت مشكلة والرساله بتتبعت. حاول مرة تانية.');
+      setError('حصلت مشكلة والرسالة بتتبعت. حاول مرة تانية.');
     } else {
       setSent(true);
       setText('');
@@ -128,6 +128,7 @@ export default function Home() {
 
       <header className="event-header">
         <a href="/" className="brand">
+
           <div className="brand-logo">
             <Image
               src="/scout-logo.png"
@@ -142,6 +143,7 @@ export default function Home() {
             <strong>SaintGeorgeScout</strong>
             <span>CHRISTMAS CELEBRATION</span>
           </div>
+
         </a>
 
         <a href="/admin" className="admin-button">
@@ -159,7 +161,10 @@ export default function Home() {
         </div>
 
         <div className="hero-title">
-          <p className="present-label">SAINT GEORGE SCOUT PRESENTS</p>
+
+          <p className="present-label">
+            SAINT GEORGE SCOUT PRESENTS
+          </p>
 
           <h1>
             CHRISTMAS
@@ -177,6 +182,7 @@ export default function Home() {
             STAND UP COMEDY
             <span>★</span>
           </div>
+
         </div>
 
         <p className="hero-description">
@@ -186,6 +192,7 @@ export default function Home() {
         </p>
 
         <div className="event-date">
+
           <div className="date-side">
             <span>THURSDAY</span>
             <strong>ONE NIGHT</strong>
@@ -201,6 +208,7 @@ export default function Home() {
             <span>SCOUT</span>
             <strong>EDITION</strong>
           </div>
+
         </div>
 
         <div className="hero-bottom">
@@ -216,16 +224,22 @@ export default function Home() {
       <section className="invitation-section">
 
         <div className="invitation-heading">
+
           <span className="heading-icon">🎤</span>
 
           <div>
-            <span className="small-label">YOUR MOMENT ON STAGE</span>
+            <span className="small-label">
+              YOUR MOMENT ON STAGE
+            </span>
+
             <h2>الميكروفون ليك!</h2>
+
             <p>
-               عندك موقف مضحك؟ موقف محرج؟ 
+              عندك موقف مضحك؟ موقف محرج؟
               شاركنا وخليها مفاجأة في الحفلة.
             </p>
           </div>
+
         </div>
 
         <form onSubmit={submit} className="suggestion-form">
@@ -243,7 +257,7 @@ export default function Home() {
           </label>
 
           <label>
-             الموقف اللي عايز تشاركه
+            الموقف اللي عايز تشاركه
 
             <textarea
               value={text}
@@ -256,6 +270,7 @@ export default function Home() {
           </label>
 
           <div className="form-bottom">
+
             <span className="counter">
               {text.length} / 1500
             </span>
@@ -264,9 +279,10 @@ export default function Home() {
               className="send-button"
               type="submit"
             >
-             ابعت موقفك
+              ابعت موقفك
               <span>✦</span>
             </button>
+
           </div>
 
           {sent && (
@@ -286,7 +302,7 @@ export default function Home() {
 
         <div className="privacy-message">
           <span>🔒</span>
-         موقفك سري، وفريق الكشافه بس يقدر يشوفه.
+          موقفك سري، وفريق الكشافة بس يقدر يشوفه.
         </div>
 
       </section>
@@ -295,13 +311,23 @@ export default function Home() {
         <section className="music-section">
 
           <div className="music-heading">
+
             <div className="music-icon">♫</div>
 
             <div className="music-content">
-              <span className="small-label">CHRISTMAS SOUNDTRACK</span>
-              <h2>موسيقى لو حابب تسمع حاجه وانت بتكتب</h2>
-              <p>استمتع بأجواء Christmas Night 🎄</p>
+              <span className="small-label">
+                CHRISTMAS SOUNDTRACK
+              </span>
+
+              <h2>
+                موسيقى لو حابب تسمع حاجة وانت بتكتب
+              </h2>
+
+              <p>
+                استمتع بأجواء Christmas Night 🎄
+              </p>
             </div>
+
           </div>
 
           {videoId ? (
@@ -325,6 +351,7 @@ export default function Home() {
       )}
 
       <footer className="event-footer">
+
         <div className="footer-star">✦</div>
 
         <strong>SaintGeorgeScout</strong>
@@ -333,7 +360,10 @@ export default function Home() {
 
         <span>CHRISTMAS NIGHT · STAND UP COMEDY</span>
 
-        <div className="footer-date">31 / 12 / 2026</div>
+        <div className="footer-date">
+          31 / 12 / 2026
+        </div>
+
       </footer>
 
       <style jsx global>{`
@@ -408,22 +438,28 @@ export default function Home() {
           text-decoration: none;
         }
 
+        /* LOGO */
         .brand-logo {
           width: 88px;
           height: 88px;
           display: flex;
           align-items: center;
           justify-content: center;
-          background: #fff;
-          border-radius: 18px;
-          padding: 7px;
+          background: transparent;
+          border-radius: 50%;
+          padding: 0;
+          overflow: hidden;
+          border: 2px solid #c9a45c;
           box-shadow: 0 0 30px #d8a44122;
+          flex-shrink: 0;
         }
 
         .brand-logo img {
+          display: block;
           width: 100%;
           height: 100%;
-          object-fit: contain;
+          object-fit: cover;
+          border-radius: 50%;
         }
 
         .brand-info strong {
@@ -885,10 +921,11 @@ export default function Home() {
             gap: 10px;
           }
 
+          /* MOBILE LOGO */
           .brand-logo {
-            width: 65px;
-            height: 65px;
-            border-radius: 12px;
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
           }
 
           .brand-info strong {
