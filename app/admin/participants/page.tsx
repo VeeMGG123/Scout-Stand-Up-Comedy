@@ -12,6 +12,34 @@ type Suggestion = {
   status: string;
 };
 
+function parseAnswers(message: string) {
+  if (!message) return [];
+
+  const blocks = message.split(/\n\n(?=\d+\.\s)/);
+
+  return blocks.map((block, index) => {
+    const firstNewLine = block.indexOf('\n');
+
+    if (firstNewLine === -1) {
+      return {
+        number: index + 1,
+        question: `السؤال ${index + 1}`,
+        answer: block
+      };
+    }
+
+    const heading = block.slice(0, firstNewLine);
+    const answer = block.slice(firstNewLine + 1);
+    const match = heading.match(/^(\d+)\.\s*(.*)$/);
+
+    return {
+      number: match ? Number(match[1]) : index + 1,
+      question: match ? match[2] : heading,
+      answer
+    };
+  });
+}
+
 export default function ParticipantsPage() {
   const [items, setItems] = useState<Suggestion[]>([]);
   const [loading, setLoading] = useState(true);
@@ -27,9 +55,10 @@ export default function ParticipantsPage() {
 
     setLoading(true);
 
-    const { data: auth } = await supabase.auth.getSession();
+    const { data: auth, error: authError } =
+      await supabase.auth.getSession();
 
-    if (!auth.session) {
+    if (authError || !auth.session) {
       setAuthorized(false);
       setLoading(false);
       return;
@@ -89,6 +118,7 @@ export default function ParticipantsPage() {
     }
 
     setItems(old => old.filter(item => item.id !== id));
+    setNotice('تمت إزالة المشاركة من اختيارات الحفلة.');
   }
 
   if (loading) {
@@ -223,7 +253,18 @@ export default function ParticipantsPage() {
                   </time>
                 </div>
 
-                <p>{item.message}</p>
+                <div className="answers-list">
+                  {parseAnswers(item.message).map((answer, index) => (
+                    <div className="admin-answer-card" key={index}>
+                      <h3>
+                        <span>{answer.number}</span>
+                        {answer.question}
+                      </h3>
+
+                      <p>{answer.answer || 'لم تتم الإجابة.'}</p>
+                    </div>
+                  ))}
+                </div>
 
                 <div className="card-actions">
                   <span style={{
@@ -245,6 +286,53 @@ export default function ParticipantsPage() {
           )}
         </section>
       </div>
+
+      <style jsx>{`
+        .answers-list {
+          display: grid;
+          gap: 12px;
+          margin: 20px 0;
+        }
+
+        .admin-answer-card {
+          background: #1d1214;
+          border: 1px solid #59403a;
+          border-right: 3px solid #c9a45c;
+          border-radius: 10px;
+          padding: 15px;
+          text-align: right;
+        }
+
+        .admin-answer-card h3 {
+          color: #e2c17d;
+          font-size: 15px;
+          font-weight: 800;
+          line-height: 1.8;
+          margin: 0 0 10px;
+        }
+
+        .admin-answer-card h3 span {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 25px;
+          height: 25px;
+          border-radius: 50%;
+          background: #8b1e2d;
+          color: white;
+          margin-left: 9px;
+          font-size: 12px;
+        }
+
+        .admin-answer-card p {
+          color: #fff9ee;
+          font-size: 15px;
+          line-height: 1.9;
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          margin: 0;
+        }
+      `}</style>
     </main>
   );
 }
