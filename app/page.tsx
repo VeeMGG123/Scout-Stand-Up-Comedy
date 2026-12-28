@@ -132,8 +132,8 @@ export default function Home() {
             <Image
               src="/scout-logo.png"
               alt="Saint George Scout Logo"
-              width={120}
-              height={120}
+              width={150}
+              height={150}
               priority
             />
           </div>
