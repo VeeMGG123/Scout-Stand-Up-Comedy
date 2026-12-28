@@ -54,11 +54,13 @@ body {
 .scout-logo {
   width: 150px;
   height: 150px;
+  display: block;
   object-fit: cover;
-  background: transparent;
+  object-position: center center;
   border-radius: 50%;
   padding: 0;
   border: 2px solid #c9a45c;
+  box-sizing: border-box;
   flex-shrink: 0;
 }
 
