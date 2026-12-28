@@ -10,6 +10,16 @@ type Settings = {
   music_enabled: boolean;
 };
 
+const questionList = [
+  'لو بقيت قائد لمدة يوم هتعمل إيه؟',
+  'إيه أغرب حاجة خدتها معاك معسكر؟',
+  'لو قائد فريق، هتسمي الفريق إيه؟',
+  'لو حياتك كانت فيلم هيبقى فيلم إيه؟',
+  'إيه أغرب نصيحة سمعتها؟',
+  'لو بقيت الريس لمدة ساعة هتعمل إيه؟ (حاولوا متحبسونا‌ش 😂)',
+  'احكيلنا موقف من عندك.',
+];
+
 function getYouTubeId(url: string) {
   try {
     const parsed = new URL(url);
@@ -42,10 +52,13 @@ function getYouTubeId(url: string) {
 }
 
 export default function Home() {
-  const [text, setText] = useState('');
   const [name, setName] = useState('');
+  const [answers, setAnswers] = useState<string[]>(
+    Array(7).fill('')
+  );
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const [settings, setSettings] = useState<Settings>({
     music_url: null,
@@ -87,7 +100,7 @@ export default function Home() {
     };
   }, []);
 
-  async function submit(e: FormEvent) {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     setError('');
@@ -98,26 +111,42 @@ export default function Home() {
       return;
     }
 
-    if (text.trim().length < 3) {
-      setError('اكتب اقتراحك بشكل أوضح شوية.');
+    if (answers.some(answer => !answer.trim())) {
+      setError('جاوب على كل الأسئلة الأول ❤️');
       return;
     }
 
-    const { error } = await supabase
+    setLoading(true);
+
+    const message = questionList
+      .map((question, index) => {
+        return `${index + 1}. ${question}\n${answers[index].trim()}`;
+      })
+      .join('\n\n');
+
+    const { error: insertError } = await supabase
       .from('suggestions')
       .insert({
         display_name: name.trim() || 'مش كاتب اسمه',
-        message: text.trim()
+        message
       });
 
-    if (error) {
-      console.error('Submit error:', error);
-      setError('حصلت مشكلة والرسالة بتتبعت. حاول مرة تانية.');
+    setLoading(false);
+
+    if (insertError) {
+      console.error('Submit error:', insertError);
+      setError('حصلت مشكلة أثناء إرسال المشاركة. حاول مرة تانية.');
     } else {
       setSent(true);
-      setText('');
       setName('');
+      setAnswers(Array(7).fill(''));
     }
+  }
+
+  function updateAnswer(index: number, value: string) {
+    setAnswers(previous =>
+      previous.map((answer, i) => i === index ? value : answer)
+    );
   }
 
   return (
@@ -128,7 +157,6 @@ export default function Home() {
 
       <header className="event-header">
         <a href="/" className="brand">
-
           <div className="brand-logo">
             <Image
               src="/scout-logo.png"
@@ -143,7 +171,6 @@ export default function Home() {
             <strong>SaintGeorgeScout</strong>
             <span>CHRISTMAS CELEBRATION</span>
           </div>
-
         </a>
 
         <a href="/admin" className="admin-button">
@@ -235,8 +262,9 @@ export default function Home() {
             <h2>الميكروفون ليك!</h2>
 
             <p>
-              عندك موقف مضحك؟ موقف محرج؟
-              شاركنا وخليها مفاجأة في الحفلة.
+              جاوب على الأسئلة، وخلينا نعرفك أكتر!
+              <br />
+              إجاباتك ممكن تكون سبب ضحك الحفلة كلها 😂
             </p>
           </div>
 
@@ -244,42 +272,57 @@ export default function Home() {
 
         <form onSubmit={submit} className="suggestion-form">
 
-          <label>
-            اسمك
-            <span className="optional">(اختياري)</span>
+          <div className="question-card name-card">
+            <label htmlFor="participant-name">
+              1. اسمك
+              <span className="optional">
+                (اختياري، كده كده هنعرفك وهنجيبك 🙂)
+              </span>
+            </label>
 
             <input
+              id="participant-name"
               value={name}
               onChange={e => setName(e.target.value)}
               placeholder="اكتب اسمك أو سيبه مجهول"
               maxLength={60}
             />
-          </label>
+          </div>
 
-          <label>
-            الموقف اللي عايز تشاركه
+          {questionList.map((question, index) => (
+            <div className="question-card" key={index}>
+              <label htmlFor={`question-${index}`}>
+                {index + 2}. {question}
+              </label>
 
-            <textarea
-              value={text}
-              onChange={e => setText(e.target.value)}
-              placeholder="احكيلنا الموقف... يمكن يكون نجم فقرة الـ Stand-Up!"
-              rows={5}
-              maxLength={1500}
-              required
-            />
-          </label>
+              <textarea
+                id={`question-${index}`}
+                value={answers[index]}
+                onChange={e => updateAnswer(index, e.target.value)}
+                placeholder="اكتب إجابتك هنا..."
+                rows={3}
+                maxLength={1500}
+                required
+              />
+
+              <span className="answer-counter">
+                {answers[index].length} / 1500
+              </span>
+            </div>
+          ))}
 
           <div className="form-bottom">
 
             <span className="counter">
-              {text.length} / 1500
+              {answers.filter(a => a.trim()).length} / 7 أسئلة
             </span>
 
             <button
               className="send-button"
               type="submit"
+              disabled={loading}
             >
-              ابعت موقفك
+              {loading ? 'جاري الإرسال...' : 'إرسال المشاركة'}
               <span>✦</span>
             </button>
 
@@ -288,7 +331,7 @@ export default function Home() {
           {sent && (
             <div className="success-message">
               <span>✓</span>
-              وصل موقفك! شكرًا لمشاركتك ❤️
+              وصلت إجاباتك! شكرًا لمشاركتك ❤️
             </div>
           )}
 
@@ -302,7 +345,7 @@ export default function Home() {
 
         <div className="privacy-message">
           <span>🔒</span>
-          موقفك سري، وفريق الكشافة بس يقدر يشوفه.
+          إجاباتك سرية، وفريق الكشافة بس يقدر يشوفها.
         </div>
 
       </section>
@@ -438,7 +481,6 @@ export default function Home() {
           text-decoration: none;
         }
 
-        /* LOGO */
         .brand-logo {
           width: 88px;
           height: 88px;
@@ -691,25 +733,41 @@ export default function Home() {
           margin: 0;
         }
 
-        .suggestion-form label {
+        .suggestion-form {
+          display: flex;
+          flex-direction: column;
+          gap: 17px;
+        }
+
+        .question-card {
+          position: relative;
+          padding: 21px;
+          border: 1px solid #c9a45c44;
+          border-radius: 11px;
+          background: #ffffff06;
+        }
+
+        .question-card label {
           display: block;
-          margin-bottom: 22px;
+          margin-bottom: 12px;
           color: #e8d8bf;
-          font-size: 13px;
+          font-size: 14px;
           font-weight: bold;
+          line-height: 1.9;
         }
 
         .optional {
+          display: block;
           color: #bba078;
           font-weight: normal;
-          margin-right: 7px;
+          font-size: 11px;
+          margin-top: 3px;
         }
 
         .suggestion-form input,
         .suggestion-form textarea {
           display: block;
           width: 100%;
-          margin-top: 10px;
           padding: 15px;
           background: #0d0b0a;
           border: 1px solid #ffffff20;
@@ -729,12 +787,20 @@ export default function Home() {
 
         .suggestion-form textarea {
           resize: vertical;
-          min-height: 140px;
+          min-height: 105px;
         }
 
         .suggestion-form input::placeholder,
         .suggestion-form textarea::placeholder {
           color: #786f66;
+        }
+
+        .answer-counter {
+          display: block;
+          margin-top: 8px;
+          color: #a99a88;
+          font-size: 10px;
+          text-align: left;
         }
 
         .form-bottom {
@@ -760,9 +826,14 @@ export default function Home() {
           transition: .2s;
         }
 
-        .send-button:hover {
+        .send-button:hover:not(:disabled) {
           transform: translateY(-2px);
           box-shadow: 0 8px 25px #a9272244;
+        }
+
+        .send-button:disabled {
+          opacity: .6;
+          cursor: not-allowed;
         }
 
         .send-button span {
@@ -921,7 +992,6 @@ export default function Home() {
             gap: 10px;
           }
 
-          /* MOBILE LOGO */
           .brand-logo {
             width: 75px;
             height: 75px;
@@ -992,6 +1062,14 @@ export default function Home() {
 
           .invitation-heading h2 {
             font-size: 21px;
+          }
+
+          .question-card {
+            padding: 16px;
+          }
+
+          .question-card label {
+            font-size: 13px;
           }
 
           .form-bottom {
